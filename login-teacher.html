@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบครู | School Club System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Kanit', sans-serif;
+            margin: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            /* ลูกเล่นที่ 1: พื้นหลังเคลื่อนไหวแบบ Gradient */
+            background: linear-gradient(-45deg, #667eea, #764ba2, #6e7ff3, #9d50bb);
+            background-size: 400% 400%;
+            animation: gradientMove 10s ease infinite;
+            overflow: hidden;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px 35px;
+            border-radius: 30px; /* ปรับให้โค้งมนดูทันสมัยขึ้น */
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            width: 100%; max-width: 420px;
+            text-align: center;
+            /* ลูกเล่นที่ 2: เอฟเฟกต์เปิดหน้าเว็บแล้วการ์ดลอยขึ้น */
+            animation: fadeInUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .login-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ตกแต่งไอคอนมงกุฎ/ครูที่หัวข้อ */
+        .icon-header {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #8e54e9, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        h2 { color: #333; margin: 0 0 8px 0; font-weight: 600; }
+        .subtitle { color: #666; margin-bottom: 25px; font-weight: 300; }
+
+        /* ช่อง Input เรืองแสงเวลาคลิก */
+        input {
+            width: 100%; padding: 14px; margin: 10px 0;
+            border: 2px solid #eee; border-radius: 14px; font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        input:focus {
+            border-color: #8e54e9;
+            box-shadow: 0 0 12px rgba(142, 84, 233, 0.2);
+            outline: none;
+            background-color: #faf8ff;
+        }
+
+        /* ปุ่มกดมีมิติ ยุบตัวได้ และเงาวิ่ง */
+        .btn-login {
+            width: 100%; padding: 15px; margin-top: 15px;
+            background: linear-gradient(135deg, #8e54e9, #764ba2);
+            color: white; border: none;
+            border-radius: 14px; font-size: 1.1rem; font-weight: 600; 
+            cursor: pointer;
+            box-shadow: 0 8px 16px rgba(142, 84, 233, 0.3);
+            transition: all 0.2s ease;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        .btn-login:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 20px rgba(142, 84, 233, 0.4);
+            opacity: 0.95;
+        }
+
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .error { 
+            color: #e74c3c; 
+            margin: 12px 0 0 0; 
+            font-size: 0.95rem;
+            font-weight: 600;
+            min-height: 20px;
+        }
+
+        /* ลืมรหัสผ่าน */
+        .forgot-password {
+            text-align: right;
+            margin-top: 2px;
+            margin-bottom: 10px;
+        }
+        .forgot-password a {
+            color: #8e54e9;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .forgot-password a:hover {
+            text-decoration: underline;
+            color: #764ba2;
+        }
+
+        .back-link {
+            margin-top: 25px; font-size: 0.95rem;
+        }
+        .back-link a {
+            color: #888; text-decoration: none;
+            transition: color 0.3s ease;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .back-link a:hover {
+            color: #8e54e9;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="icon-header"><i class="fa-solid fa-user-tie"></i></div>
+    
+    <h2>เข้าสู่ระบบครู</h2>
+    <p class="subtitle">ระบบจัดการชมรม (Teacher Portal)</p>
+
+    <input type="text" id="teacherIdent" placeholder="รหัสครู (เช่น T001) หรือ ชื่อ-นามสกุล">
+    <input type="password" id="teacherPass" placeholder="รหัสผ่าน">
+
+    <div class="forgot-password">
+        <a href="#" onclick="forgotPassword(); return false;">ลืมรหัสผ่าน?</a>
+    </div>
+
+    <button class="btn-login" onclick="teacherLogin()">เข้าสู่ระบบ</button>
+    
+    <div id="errorMsg" class="error"></div>
+
+    <p class="back-link">
+        <a href="Login-นักเรียนและครู.html">
+            <i class="fa-solid fa-arrow-left"></i> กลับไปหน้าเลือกบทบาท
+        </a>
+    </p>
+</div>
+
+<script>
+// ====================== ข้อมูลครู (ปรับปรุงโครงสร้างใหม่ตามเงื่อนไข) ======================
+const teachers = [
+    { id: "T001", name: "คุณครูสมชาย ใจดี", club: "การงานอาชีพ", password: "123456", role: "teacher", status: "online", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Somchai" },
+    { id: "T002", name: "คุณครูวิภาวดี สุขใจ", club: "คณิตศาสตร์", password: "123456", role: "teacher", status: "online", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Wipawadee" },
+    { id: "T003", name: "คุณครูธนพล เก่งกล้า", club: "คอมพิวเตอร์", password: "123456", role: "teacher", status: "online", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Thanapon" },
+    { id: "T004", name: "คุณครูอรุณี ดวงใจ", club: "ดนตรี", password: "123456", role: "teacher", status: "online", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Arunee" },
+    { id: "T005", name: "คุณครูสมรักษ์ แข็งแรง", club: "พลศึกษา", password: "123456", role: "teacher", status: "online", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Somrak" },
+    { id: "T006", name: "คุณครูปราณี ภาษา", club: "ภาษาไทย", password: "123456", role: "teacher", status: "online", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Pranee" },
+    { id: "T007", name: "คุณครูจิราพร อังกฤษ", club: "ภาษาอังกฤษ", password: "123456", role: "teacher", status: "online", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Jiraporn" },
+    { id: "T008", name: "คุณครูธีระ วิทย์", club: "วิทยาศาสตร์", password: "123456", role: "teacher", status: "online", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Teera" },
+    { id: "T009", name: "คุณครูมานะ ประวัติ", club: "สังคม-ประวัติศาสตร์", password: "123456", role: "teacher", status: "online", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Mana" }
+];
+
+// บันทึกข้อมูลครูตั้งต้นลง LocalStorage (เผื่อเรียกใช้ในหน้า Dashboard หลังล็อกอิน)
+if (!localStorage.getItem('allTeachers')) {
+    localStorage.setItem('allTeachers', JSON.stringify(teachers));
+}
+
+// ====================== ฟังก์ชันล็อกอิน ======================
+function teacherLogin() {
+    const ident = document.getElementById('teacherIdent').value.trim();
+    const pass = document.getElementById('teacherPass').value.trim();
+    const errorMsg = document.getElementById('errorMsg');
+
+    if (!ident || !pass) {
+        errorMsg.textContent = "กรุณากรอกรหัสครู/ชื่อครู และรหัสผ่าน";
+        return;
+    }
+
+    // ค้นหาจาก ID หรือ ชื่อครู เพื่อความสะดวกในการ Login
+    const teacher = teachers.find(t => (t.id === ident || t.name === ident) && t.password === pass);
+
+    if (teacher) {
+        // อัปเดตสถานะเป็น online ก่อนบันทึก
+        teacher.status = "online";
+        
+        // บันทึกข้อมูลครูที่ล็อกอินปัจจุบันลง LocalStorage
+        localStorage.setItem('currentTeacher', JSON.stringify(teacher));
+        
+        alert(`✅ เข้าสู่ระบบสำเร็จ!\nยินดีต้อนรับ [${teacher.id}] ${teacher.name}\nสิทธิ์การใช้งาน: ${teacher.role === 'teacher' ? 'คุณครูผู้ดูแล' : 'ผู้ดูแลระบบ'}`);
+        
+        // ลิงก์ไปยังหน้า Dashboard หลังล็อกอินของครู
+        window.location.href = 'teacher-dashboard.html';
+    } else {
+        errorMsg.textContent = "รหัสครู ชื่อครู หรือรหัสผ่านไม่ถูกต้อง";
+    }
+}
+
+// ====================== ฟังก์ชันลืมรหัสผ่าน ======================
+function forgotPassword() {
+    const ident = prompt("กรุณากรอก รหัสครู (เช่น T001) หรือ ชื่อ-นามสกุล ของคุณเพื่อค้นหารหัสผ่าน:");
+    if (!ident) return;
+
+    const teacher = teachers.find(t => t.id === ident.trim() || t.name === ident.trim());
+
+    if (teacher) {
+        alert(`💡 ข้อมูลรหัสผ่านของคุณครู\n\nชื่อ: ${teacher.name}\nชมรม: ${teacher.club}\nรหัสผ่านคือ: ${teacher.password}`);
+    } else {
+        alert("❌ ไม่พบข้อมูลคุณครูในระบบ กรุณาตรวจสอบรหัสหรือชื่ออีกครั้ง");
+    }
+}
+</script>
+
+</body>
+</html>

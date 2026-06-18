@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ส่งข้อความถึงครู</title>
+    <style>
+        body { font-family: 'Kanit', sans-serif; padding: 20px; background: #f7f9fc; }
+        .box { background: white; padding: 20px; border-radius: 15px; max-width: 400px; margin: auto; }
+        select, textarea, button { width: 100%; margin-bottom: 15px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
+        button { background: #667eea; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h3>ส่งข้อความถึงครู</h3>
+        <select id="targetClub">
+            <option value="คณิตศาสตร์">ชมรมคณิตศาสตร์</option>
+            <option value="การงานอาชีพ">ชมรมการงานอาชีพ</option>
+        </select>
+        <textarea id="msg" placeholder="พิมพ์ข้อความที่นี่..."></textarea>
+        <button onclick="sendMessage()">ส่งข้อความ</button>
+    </div>
+
+    <script>
+        function sendMessage() {
+            let club = document.getElementById('targetClub').value;
+            let text = document.getElementById('msg').value;
+            if(!text) return alert("กรุณาพิมพ์ข้อความ");
+
+            // เก็บข้อความในรูปแบบ Array ของ Object
+            let msgObj = { text: text, date: new Date().toLocaleString() };
+            let messages = JSON.parse(localStorage.getItem('messages_' + club)) || [];
+            messages.push(msgObj);
+            
+            localStorage.setItem('messages_' + club, JSON.stringify(messages));
+            alert("ส่งสำเร็จ!");
+        }
+    </script>
+</body>
+</html>

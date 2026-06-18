@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Student Profile | ข้อมูลนักเรียน</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Prompt:wght@700&display=swap');
+
+        :root {
+            --neon-purple: #9d50bb;
+            --neon-blue: #6e7ff3;
+            --neon-green: #2ecc71;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            margin: 0; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #00d2ff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.06); 
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 40px; 
+            padding: 60px 40px 40px;
+            width: 95%; 
+            max-width: 520px; 
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            position: relative;
+            margin-top: 80px;
+            box-sizing: border-box;
+            animation: cardEntrance 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: scale(0.9) translateY(40px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 140px; 
+            height: 140px;
+            margin: -130px auto 25px;
+        }
+
+        .avatar-img {
+            width: 100%; 
+            height: 100%;
+            background: #1e1b4b;
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-size: 60px; 
+            border: 4px solid #fff;
+            box-shadow: 0 0 25px rgba(110, 127, 243, 0.6);
+            color: white;
+            overflow: hidden;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-card:hover .avatar-img {
+            transform: scale(1.03);
+        }
+
+        .avatar-edit-btn {
+            position: absolute; 
+            bottom: 5px; 
+            right: 5px;
+            background: white; 
+            width: 36px; 
+            height: 36px;
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            color: #2c3e50; 
+            cursor: pointer; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s ease; 
+            border: none;
+            z-index: 10;
+        }
+        .avatar-edit-btn:hover {
+            transform: scale(1.1); 
+            background: var(--neon-blue); 
+            color: white;
+        }
+
+        .info-container {
+            margin-top: 25px; 
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 25px; 
+            padding: 10px 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .info-item {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            padding: 14px 0; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .info-item:last-child { border-bottom: none; }
+        .label { color: #b2bec3; font-size: 0.95rem; font-weight: 300; }
+        .value { color: #fff; font-weight: 600; text-align: right; }
+
+        .skeleton-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #1a1a2e;
+            border-radius: 25px;
+            display: flex; flex-direction: column;
+            padding: 10px 20px; box-sizing: border-box;
+            justify-content: space-around;
+            z-index: 5;
+            transition: opacity 0.4s ease;
+        }
+        .skeleton-line {
+            height: 20px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite linear;
+            border-radius: 6px;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .edit-input {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px; 
+            color: white; 
+            padding: 6px 10px;
+            font-family: 'Kanit', sans-serif; 
+            font-size: 0.95rem;
+            width: 160px; 
+            text-align: right; 
+            outline: none;
+            transition: all 0.3s;
+        }
+        .edit-input:focus {
+            border-color: var(--neon-blue); 
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 10px rgba(110, 127, 243, 0.5);
+        }
+        .edit-mode-container { display: none; }
+
+        #stdStatus {
+            margin-top: 20px; 
+            padding: 14px; 
+            border-radius: 20px;
+            font-weight: 700; 
+            transition: all 0.3s ease;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px;
+            cursor: pointer; 
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        #stdStatus:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 22px;
+        }
+        .full-width-btn {
+            grid-column: span 2;
+        }
+
+        .btn-action {
+            padding: 12px; 
+            border-radius: 16px; 
+            border: none;
+            color: white; 
+            font-weight: bold; 
+            cursor: pointer;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.95rem;
+        }
+        .btn-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .btn-action:active { transform: translateY(-1px); }
+
+        .btn-index { background: linear-gradient(45deg, #00d2ff, #3a7bd5); }
+        .btn-edit { background: linear-gradient(45deg, #f39c12, #e67e22); }
+        .btn-save { background: linear-gradient(45deg, #11998e, #38ef7d); }
+        .btn-logout { background: linear-gradient(45deg, #ff0080, #ff8c00); }
+
+        .spinner {
+            display: none;
+            width: 18px; height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="profile-card">
+        <div class="avatar-container">
+            <img id="avatarPreview" class="avatar-img" style="display: none;" alt="Student Avatar">
+            <div id="avatarDefault" class="avatar-img"><i class="fa-solid fa-user-graduate"></i></div>
+            <label for="avatarUpload" class="avatar-edit-btn" title="เปลี่ยนรูปโปรไฟล์">
+                <i class="fa-solid fa-camera"></i>
+            </label>
+            <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="uploadAvatar(event)">
+        </div>
+
+        <h2 style="color: white; margin: 0; font-family: 'Prompt', sans-serif; letter-spacing: 1px;">STUDENT PROFILE</h2>
+        <p style="color: #81e6d9; margin-top: 5px; margin-bottom: 20px;">ยินดีต้อนรับคุณ <span id="welcomeName">นักเรียน</span></p>
+        
+        <div id="club-notice" style="margin-bottom: 20px;"></div>
+
+        <div class="info-container">
+            <div class="skeleton-overlay" id="skeletonBlock">
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+            </div>
+
+            <div class="info-item">
+                <span class="label">👤 ชื่อ-นามสกุล</span>
+                <span class="value view-mode" id="stdName">-</span>
+                <span class="edit-mode-container"><input type="text" id="editNameInput" class="edit-input"></span>
+            </div>
+            <div class="info-item">
+                <span class="label">🎓 ชั้นเรียน</span>
+                <span class="value view-mode" id="stdGrade">-</span>
+                <span class="edit-mode-container">
+                    <select id="editGradeInput" class="edit-input" style="background: #302b63; color: white;">
+                        <option value="ป.4">ป.4</option>
+                        <option value="ป.5">ป.5</option>
+                        <option value="ป.6">ป.6</option>
+                        <option value="ม.1">ม.1</option>
+                        <option value="ม.2">ม.2</option>
+                        <option value="ม.3">ม.3</option>
+                    </select>
+                </span>
+            </div>
+            <div class="info-item">
+                <span class="label">🆔 รหัสนักเรียน</span>
+                <span class="value view-mode" id="stdID">-</span>
+                <span class="edit-mode-container"><input type="text" id="editIDInput" class="edit-input" maxlength="4"></span>
+            </div>
+            <div class="info-item">
+                <span class="label">🏢 ชมรมที่สมัคร</span>
+                <span id="clubName" class="value" style="color: #f1c40f;">ยังไม่ได้เลือกชมรม</span>
+            </div>
+            <div class="info-item" id="applyDateRow" style="display: none;">
+                <span class="label">📅 วันที่สมัครชมรม</span>
+                <span id="applyDate" class="value" style="color: #e0e0e0; font-size: 0.85rem;">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">✨ จำนวนกิจกรรมรวม</span>
+                <span id="activityCount" class="value" style="color: #6e7ff3;">0 กิจกรรม</span>
+            </div>
+        </div>
+
+        <div id="stdStatus" onclick="handleStatusAction()">
+            <i class="fa-solid fa-hand-pointer" id="statusIcon"></i> 
+            <span id="statusText">กรุณาเลือกชมรมที่คุณต้องการ</span>
+        </div>
+
+        <div class="button-group">
+            <button id="toggleEditBtn" class="btn-action btn-edit full-width-btn" onclick="toggleEditMode()">
+                <i class="fa-solid fa-user-gear"></i> แก้ไขข้อมูลส่วนตัว
+            </button>
+            <button id="saveEditBtn" class="btn-action btn-save full-width-btn" onclick="saveProfileChanges()" style="display: none;">
+                <div class="spinner" id="saveSpinner"></div>
+                <span id="saveBtnText"><i class="fa-solid fa-floppy-disk"></i> บันทึกการเปลี่ยนแปลง</span>
+            </button>
+            
+            <button class="btn-action btn-index" onclick="location.href='index.html'">
+                <i class="fa-solid fa-house"></i> หน้าหลัก
+            </button>
+            <button class="btn-action btn-logout" onclick="logout()">
+                <i class="fa-solid fa-power-off"></i> ออกจากระบบ
+            </button>
+        </div>
+    </div>
+
+    <script>
+    let currentUser = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+
+    function loadStudentProfile() {
+        if (!currentUser) {
+            window.location.href = 'Login-นักเรียนและครู.html';
+            return;
+        }
+
+        const gradeValue = localStorage.getItem('studentGrade') || "ม.3";
+        const idValue = localStorage.getItem('studentID') || "0000";
+
+        document.getElementById('welcomeName').innerText = currentUser;
+        document.getElementById('stdName').innerText = currentUser;
+        document.getElementById('stdGrade').innerText = gradeValue;
+        document.getElementById('stdID').innerText = idValue;
+
+        const savedAvatar = localStorage.getItem('avatar_' + currentUser);
+        const avatarPreview = document.getElementById('avatarPreview');
+        const avatarDefault = document.getElementById('avatarDefault');
+        if (savedAvatar) {
+            avatarPreview.src = savedAvatar;
+            avatarPreview.style.display = 'block';
+            avatarDefault.style.display = 'none';
+        } else {
+            avatarPreview.style.display = 'none';
+            avatarDefault.style.display = 'flex';
+        }
+
+        checkClubStatus(currentUser);
+        checkClubAnnouncement(); // สั่งให้เช็คประกาศคุณครูทันที
+
+        setTimeout(() => {
+            const skeleton = document.getElementById('skeletonBlock');
+            if(skeleton) {
+                skeleton.style.opacity = '0';
+                setTimeout(() => skeleton.style.display = 'none', 400);
+            }
+        }, 1000);
+    }
+
+    function uploadAvatar(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Image = e.target.result;
+                localStorage.setItem('avatar_' + currentUser, base64Image); 
+                
+                const avatarPreview = document.getElementById('avatarPreview');
+                const avatarDefault = document.getElementById('avatarDefault');
+                avatarPreview.src = base64Image;
+                avatarPreview.style.display = 'block';
+                avatarDefault.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function checkClubStatus(userName) {
+        let allStudents = JSON.parse(localStorage.getItem('allStudents')) || [];
+        const myApp = allStudents.find(app => (app.student === userName || app.name === userName));
+
+        const clubDisplay = document.getElementById('clubName');
+        const statusText = document.getElementById('statusText');
+        const statusBox = document.getElementById('stdStatus');
+        const statusIcon = document.getElementById('statusIcon');
+        const applyDateRow = document.getElementById('applyDateRow');
+        const applyDateDisplay = document.getElementById('applyDate');
+        const activityCountDisplay = document.getElementById('activityCount');
+
+        if (myApp && myApp.club) {
+            clubDisplay.innerText = myApp.club;
+            clubDisplay.style.color = "#2ecc71";
+
+            if(myApp.applyDate) {
+                const dateObj = new Date(myApp.applyDate);
+                const thaiOptions = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' };
+                applyDateDisplay.innerText = dateObj.toLocaleDateString('th-TH', thaiOptions) + " น.";
+                applyDateRow.style.display = 'flex';
+            } else {
+                applyDateRow.style.display = 'none';
+            }
+
+            if (myApp.status === 'อนุมัติแล้ว') {
+                statusBox.style.background = "linear-gradient(45deg, #2ecc71, #27ae60)";
+                statusText.innerText = "สถานะ: อนุมัติแล้ว ✅";
+                statusIcon.className = "fa-solid fa-circle-check";
+                activityCountDisplay.innerText = "3 กิจกรรม (กำลังดำเนินการ)";
+                activityCountDisplay.style.color = "#2ecc71";
+            } else {
+                statusBox.style.background = "linear-gradient(45deg, #f1c40f, #f39c12)";
+                statusText.innerText = "สถานะ: รอการอนุมัติ ⏳";
+                statusIcon.className = "fa-solid fa-clock";
+                activityCountDisplay.innerText = "0 กิจกรรม (รอชมรมอนุมัติ)";
+                activityCountDisplay.style.color = "#f1c40f";
+            }
+        } else {
+            clubDisplay.innerText = "ยังไม่ได้เลือกชมรม";
+            statusText.innerText = "กรุณาเลือกชมรมที่คุณต้องการ";
+            statusBox.style.background = "linear-gradient(45deg, #6e7ff3, #9d50bb)";
+            statusIcon.className = "fa-solid fa-hand-pointer";
+            applyDateRow.style.display = 'none';
+            activityCountDisplay.innerText = "0 กิจกรรม";
+            activityCountDisplay.style.color = "#b2bec3";
+        }
+    }
+
+    // 🔥 ฟังก์ชันดึงประกาศของชมรมจากระบบครูมาโชว์จริง
+    function checkClubAnnouncement() {
+        let allStudents = JSON.parse(localStorage.getItem('allStudents')) || [];
+        const myApp = allStudents.find(app => (app.student === currentUser || app.name === currentUser));
+        
+        if (myApp && myApp.club) {
+            let myClub = myApp.club;
+            let announcement = localStorage.getItem('announcement_' + myClub);
+            let noticeBox = document.getElementById('club-notice');
+
+            if (noticeBox) {
+                if (announcement && announcement.trim() !== "") {
+                    noticeBox.innerHTML = `
+                        <div style="background: rgba(0, 210, 255, 0.15); border: 1px solid #00d2ff; border-left: 6px solid #9d50bb; padding: 15px; border-radius: 20px; color: white; text-align: left; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                            <h4 style="margin: 0 0 5px 0; color: #00d2ff; font-size: 1rem;"><i class="fa-solid fa-bullhorn"></i> ประกาศจากชมรม ${myClub}</h4>
+                            <p style="margin: 0; font-size: 0.9rem; opacity: 0.9; line-height: 1.4;">${announcement}</p>
+                        </div>
+                    `;
+                } else {
+                    noticeBox.innerHTML = "";
+                }
+            }
+        }
+    }
+
+    let isEditMode = false;
+    function toggleEditMode() {
+        isEditMode = !isEditMode;
+        
+        const viewModes = document.querySelectorAll('.view-mode');
+        const editModes = document.querySelectorAll('.edit-mode-container');
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+        const saveEditBtn = document.getElementById('saveEditBtn');
+
+        if(isEditMode) {
+            document.getElementById('editNameInput').value = document.getElementById('stdName').innerText;
+            document.getElementById('editGradeInput').value = document.getElementById('stdGrade').innerText;
+            document.getElementById('editIDInput').value = document.getElementById('stdID').innerText;
+
+            viewModes.forEach(el => el.style.display = 'none');
+            editModes.forEach(el => el.style.display = 'inline-block');
+            
+            toggleEditBtn.innerHTML = `<i class="fa-solid fa-xmark"></i> ยกเลิกการแก้ไข`;
+            toggleEditBtn.style.background = "linear-gradient(45deg, #747d8c, #2f3542)";
+            saveEditBtn.style.display = 'flex';
+        } else {
+            viewModes.forEach(el => el.style.display = 'block');
+            editModes.forEach(el => el.style.display = 'none');
+            
+            toggleEditBtn.innerHTML = `<i class="fa-solid fa-user-gear"></i> แก้ไขข้อมูลส่วนตัว`;
+            toggleEditBtn.style.background = "linear-gradient(45deg, #f39c12, #e67e22)";
+            saveEditBtn.style.display = 'none';
+        }
+    }
+
+    function saveProfileChanges() {
+        const newName = document.getElementById('editNameInput').value.trim();
+        const newGrade = document.getElementById('editGradeInput').value;
+        const newID = document.getElementById('editIDInput').value.trim();
+
+        if(!newName || !newID) {
+            alert('กรุณากรอกชื่อ-นามสกุล และรหัสนักเรียนให้เรียบร้อยครับ!');
+            return;
+        }
+
+        const saveEditBtn = document.getElementById('saveEditBtn');
+        const saveSpinner = document.getElementById('saveSpinner');
+        const saveBtnText = document.getElementById('saveBtnText');
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+
+        saveEditBtn.disabled = true;
+        toggleEditBtn.style.display = 'none';
+        saveSpinner.style.display = 'block';
+        saveBtnText.innerText = 'กำลังบันทึกข้อมูล...';
+
+        setTimeout(() => {
+            let allStudents = JSON.parse(localStorage.getItem('allStudents')) || [];
+            allStudents = allStudents.map(student => {
+                if (student.name === currentUser || student.student === currentUser) {
+                    return {
+                        ...student,
+                        name: newName,
+                        student: newName,
+                        grade: newGrade,
+                        id: newID
+                    };
+                }
+                return student;
+            });
+            localStorage.setItem('allStudents', JSON.stringify(allStudents));
+
+            const currentAvatar = localStorage.getItem('avatar_' + currentUser);
+            if(currentAvatar && newName !== currentUser) {
+                localStorage.setItem('avatar_' + newName, currentAvatar);
+                localStorage.removeItem('avatar_' + currentUser);
+            }
+
+            if(sessionStorage.getItem('currentUser')) sessionStorage.setItem('currentUser', newName);
+            if(localStorage.getItem('currentUser')) localStorage.setItem('currentUser', newName);
+            
+            localStorage.setItem('studentGrade', newGrade);
+            localStorage.setItem('studentID', newID);
+
+            currentUser = newName;
+
+            saveEditBtn.disabled = false;
+            saveSpinner.style.display = 'none';
+            saveBtnText.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> บันทึกการเปลี่ยนแปลง`;
+            toggleEditBtn.style.display = 'flex';
+
+            toggleEditMode();
+            loadStudentProfile();
+            alert('🎉 บันทึกข้อมูลเรียบร้อยแล้ว!');
+        }, 1200);
+    }
+
+    function handleStatusAction() {
+        let allStudents = JSON.parse(localStorage.getItem('allStudents')) || [];
+        const myApp = allStudents.find(app => (app.student === currentUser || app.name === currentUser));
+        
+        if (myApp && myApp.club) {
+            alert(`คุณได้ยื่นใบสมัครเข้าชมรม "${myApp.club}" แล้ว อยู่ระหว่างการดำเนินการครับ`);
+        } else {
+            window.location.href = 'club_model.html';
+        }
+    }
+
+    function logout() {
+        if(confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
+            sessionStorage.clear();
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('studentGrade');
+            localStorage.removeItem('studentID');
+            window.location.href = 'Login-นักเรียนและครู.html';
+        }
+    }
+
+    window.onload = loadStudentProfile;
+    </script>
+</body>
+</html>

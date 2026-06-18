@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบลงทะเบียนชมรม - 9 กลุ่มสาระ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --bg-main: #121212;
+            --bg-card: #1e1e1e;
+            --bg-input: #2a2a2a;
+            --border-color: #333333;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --accent-orange: #ff9500;
+            --accent-orange-dark: #ff6b00;
+            --accent-gradient: linear-gradient(135deg, #ff6b00, #ff9500);
+            --color-success: #00e676;
+            --color-danger: #ff3d00;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-main);
+            background-image: radial-gradient(#2a2a2a 0.8px, transparent 0.8px);
+            background-size: 30px 30px;
+            color: var(--text-main);
+            margin: 0; padding: 50px 20px;
+            display: flex; flex-direction: column; align-items: center;
+            overflow-x: hidden;
+        }
+
+        .animate-fade-in { animation: fadeIn 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header-section { text-align: center; margin-bottom: 20px; max-width: 800px; opacity: 0; }
+        .header-section h1 { font-size: 2.8rem; color: var(--accent-orange); margin: 0; }
+        .header-section p { font-size: 1.1rem; color: var(--text-muted); margin-top: 10px; }
+
+        /* แถบแจ้งเตือนเซิร์ฟเวอร์ */
+        #server-warning {
+            display: none; background: var(--color-danger); color: white; padding: 20px;
+            border-radius: 15px; margin-bottom: 30px; text-align:center; width: 100%; max-width: 1250px;
+            box-shadow: 0 8px 20px rgba(255, 61, 0, 0.3); font-weight: 600; font-size: 1.1rem;
+        }
+        #server-warning i { margin-right: 10px; }
+
+        .search-container { width: 100%; max-width: 500px; margin-bottom: 40px; position: relative; opacity: 0; animation-delay: 0.2s; }
+        .search-wrapper { position: relative; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border-radius: 20px; overflow: hidden; }
+        .search-input { width: 100%; padding: 16px 20px 16px 55px; border: 1px solid var(--border-color); background: var(--bg-input); color: white; border-radius: 20px; font-family: 'Kanit'; font-size: 1rem; outline: none; box-sizing: border-box; }
+        .search-input::placeholder { color: #777; }
+        .search-icon { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); color: #777; font-size: 1.2rem; }
+        .no-results { text-align: center; grid-column: 1 / -1; padding: 40px; color: var(--text-muted); font-size: 1.2rem; display: none; }
+
+        .club-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 30px; width: 100%; max-width: 1250px; opacity: 0; animation-delay: 0.4s; }
+
+        .club-card {
+            background: var(--bg-card); border-radius: 20px; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid var(--border-color);
+            display: flex; flex-direction: column; transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+        .club-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(255, 107, 0, 0.15); border-color: var(--accent-orange-dark); }
+
+        .card-header { height: 120px; display: flex; align-items: center; justify-content: center; position: relative; color: white; background: var(--bg-input); border-bottom: 3px solid var(--accent-orange); }
+        .card-header i { font-size: 45px; color: var(--accent-orange); }
+
+        .card-content { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-content h3 { font-size: 1.4rem; margin: 0 0 10px 0; color: var(--text-main); }
+        .description { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 15px; height: 45px; overflow: hidden; }
+
+        .detail-list { list-style: none; padding: 0; margin: 0 0 20px 0; border-top: 1px solid var(--border-color); padding-top: 15px; }
+        .detail-list li { font-size: 0.85rem; color: #ccc; margin-bottom: 8px; display: flex; align-items: center; }
+        .detail-list li i { margin-right: 10px; font-size: 10px; color: var(--accent-orange); }
+
+        .status-badge { display: block; text-align: center; font-size: 0.9rem; font-weight: 600; margin-bottom: 15px; padding: 8px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border-color); }
+
+        .admin-panel { background: #252525; border-radius: 15px; padding: 15px; margin-bottom: 15px; border: 1px dashed #444; }
+        .admin-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.9rem; color: var(--text-muted); }
+        .admin-row:last-child { margin-bottom: 0; }
+        .seat-control { display: flex; align-items: center; gap: 8px; }
+        .btn-seat { width: 28px; height: 28px; border-radius: 8px; border: none; background: var(--bg-main); color: var(--accent-orange); font-weight: bold; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+        .btn-seat:hover { background: var(--accent-orange); color: black; }
+        
+        .btn-status-toggle { width: 100%; padding: 10px; border-radius: 10px; border: none; font-family: 'Kanit'; font-weight: 600; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-status-toggle.open { background: rgba(255, 61, 0, 0.15); color: var(--color-danger); border: 1px solid var(--color-danger); }
+        .btn-status-toggle.open:hover { background: var(--color-danger); color: white; }
+        .btn-status-toggle.closed { background: rgba(0, 230, 118, 0.15); color: var(--color-success); border: 1px solid var(--color-success); }
+        .btn-status-toggle.closed:hover { background: var(--color-success); color: black; }
+
+        .btn-apply { background: var(--accent-gradient); color: white; border: none; padding: 14px; border-radius: 15px; cursor: pointer; font-weight: 600; width: 100%; transition: all 0.3s ease; margin-top: auto; box-shadow: 0 4px 15px rgba(255, 107, 0, 0.2); font-size: 1rem; }
+        .btn-apply:hover:not(:disabled) { box-shadow: 0 8px 25px rgba(255, 107, 0, 0.4); transform: translateY(-2px); }
+        .btn-apply:disabled { background: #444; color: #777; cursor: not-allowed; box-shadow: none; transform: none; }
+
+        .skeleton { position: relative; overflow: hidden; background: #333 !important; border-color: #333 !important; color: transparent !important; }
+        .skeleton::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: translateX(-100%); background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%); animation: shutter 1.5s infinite; }
+        @keyframes shutter { 100% { transform: translateX(100%); } }
+    </style>
+</head>
+<body>
+
+    <div class="header-section animate-fade-in">
+        <h1><i class="fa-solid fa-book-open"></i> ระบบลงทะเบียนชมรม</h1>
+        <p>เลือกชมรมที่ตรงกับความสนใจและสมัครเข้าร่วมได้เลย</p>
+    </div>
+
+    <div class="search-container animate-fade-in">
+        <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="searchClubInput" class="search-input" placeholder="ค้นหาชื่อชมรม..." oninput="filterClubs()">
+        </div>
+    </div>
+
+    <div class="club-grid animate-fade-in" id="clubGrid">
+        <div class="no-results" id="noResults"><i class="fa-solid fa-folder-open"></i> ไม่พบชมรมที่ค้นหา</div>
+
+        <!-- การ์ดชมรม 9 ชมรม -->
+        <div class="club-card" data-name="ชมรมคณิตศาสตร์">
+            <div class="card-header"><i class="fa-solid fa-calculator"></i></div>
+            <div class="card-content">
+                <h3>ชมรมคณิตศาสตร์</h3><p class="description">ท้าทายความคิดด้วยโจทย์ปัญหาและเทคนิคคิดเลขเร็ว</p>
+                <ul class="detail-list"><li><i class="fa-solid fa-check"></i> ตะลุยโจทย์โอลิมปิก</li><li><i class="fa-solid fa-check"></i> เทคนิคจินตคณิต</li></ul>
+                <div class="status-badge" id="status-ชมรมคณิตศาสตร์">กำลังโหลด...</div>
+                <div class="admin-area" id="admin-ชมรมคณิตศาสตร์" style="display:none;"></div>
+                <button class="btn-apply" onclick="confirmClub('ชมรมคณิตศาสตร์')">สมัครชมรมนี้</button>
+            </div>
+        </div>
+
+        <div class="club-card" data-name="ชมรมภาษาอังกฤษ">
+            <div class="card-header"><i class="fa-solid fa-language"></i></div>
+            <div class="card-content">
+                <h3>ชมรมภาษาอังกฤษ</h3><p class="description">ฝึกการสื่อสารและเพิ่มความมั่นใจภาษาอังกฤษ</p>
+                <ul class="detail-list"><li><i class="fa-solid fa-check"></i> ฝึกพูดกับเจ้าของภาษา</li><li><i class="fa-solid fa-check"></i> Spelling Bee</li></ul>
+                <div class="status-badge" id="status-ชมรมภาษาอังกฤษ">กำลังโหลด...</div>
+                <div class="admin-area" id="admin-ชมรมภาษาอังกฤษ" style="display:none;"></div>
+                <button class="btn-apply" onclick="confirmClub('ชมรมภาษาอังกฤษ')">สมัครชมรมนี้</button>
+            </div>
+        </div>
+
+        <div class="club-card" data-name="ชมรมภาษาไทย">
+            <div class="card-header"><i class="fa-solid fa-pen-nib"></i></div>
+            <div class="card-content">
+                <h3>ชมรมภาษาไทย</h3><p class="description">สืบสานความงามของภาษาไทยและการเขียนเชิงสร้างสรรค์</p>
+                <ul class="detail-list"><li><i class="fa-solid fa-check"></i> แต่งบทร้อยกรอง</li><li><i class="fa-solid fa-check"></i> อ่านทำนองเสนาะ</li></ul>
+                <div class="status-badge" id="status-ชมรมภาษาไทย">กำลังโหลด...</div>
+                <div class="admin-area" id="admin-ชมรมภาษาไทย" style="display:none;"></div>
+                <button class="btn-apply" onclick="confirmClub('ชมรมภาษาไทย')">สมัครชมรมนี้</button>
+            </div>
+        </div>
+
+        <div class="club-card" data-name="ชมรมสังคม">
+            <div class="card-header"><i class="fa-solid fa-users"></i></div>
+            <div class="card-content">
+                <h3>ชมรมสังคม</h3><p class="description">เข้าใจโลกและสังคมผ่านกิจกรรมเสรีทางความคิด</p>
+                <ul class="detail-list"><li><i class="fa-solid fa-check"></i> เสวนารอบโลก</li><li><i class="fa-solid fa-check"></i> จำลอง UN</li></ul>
+                <div class="status-badge" id="status-ชมรมสังคม">กำลังโหลด...</div>
+                <div class="admin-area" id="admin-ชมรมสังคม" style="display:none;"></div>
+                <button class="btn-apply" onclick="confirmClub('ชมรมสังคม')">สมัครชมรมนี้</button>
+            </div>
+        </div>
+
+        <div class="club-card" data-name="ชมรมประวัติศาสตร์">
+            <div class="card-header"><i class="fa-solid fa-landmark"></i></div>
+            <div class="card-content">
+                <h3>ชมรมประวัติศาสตร์</h3><p class="description">ย้อนรอยอดีต ค้นหาบทเรียนเพื่อสร้างอนาคต</p>
+                <ul class="detail-list"><li><i class="fa-solid fa-check"></i> ศึกษาโบราณสถาน</li><li><i class="fa-solid fa-check"></i> วิเคราะห์ประวัติศาสตร์</li></ul>
+                <div class="status-badge" id="status-ชมรมประวัติศาสตร์">กำลังโหลด...</div>
+                <div class="admin-area" id="admin-ชมรมประวัติศาสตร์" style="display:none;"></div>
+                <button class="btn-apply" onclick="confirmClub('ชมรมประวัติศาสตร์')">สมัครชมรมนี้</button>
+            </div>
+        </div>
+
+        <div class="club-card" data-name="ชมรมการงานอาชีพ">
+            <div class="card-header"><i class="fa-solid fa-hammer"></i></div>
+            <div class="card-content">
+                <h3>ชมรมการงานอาชีพ</h3><p class="description">ฝึกทักษะงานช่าง งานประดิษฐ์ และพื้นฐานอาชีพ</p>
+                <ul class="detail-list"><li><i class="fa-solid fa-check"></i> งานช่างและเกษตร</li><li><i class="fa-solid fa-check"></i> ออกแบบผลิตภัณฑ์</li></ul>
+                <div class="status-badge" id="status-ชมรมการงานอาชีพ">กำลังโหลด...</div>
+                <div class="admin-area" id="admin-ชมรมการงานอาชีพ" style="display:none;"></div>
+                <button class="btn-apply" onclick="confirmClub('ชมรมการงานอาชีพ')">สมัครชมรมนี้</button>
+            </div>
+        </div>
+
+        <div class="club-card" data-name="ชมรมพละศึกษา">
+            <div class="card-header"><i class="fa-solid fa-medal"></i></div>
+            <div class="card-content">
+                <h3>ชมรมพละศึกษา</h3><p class="description">เสริมสร้างสุขภาพและสมรรถภาพทางร่างกาย</p>
+                <ul class="detail-list"><li><i class="fa-solid fa-check"></i> ฝึกซ้อมกีฬาหลากหลาย</li><li><i class="fa-solid fa-check"></i> โภชนาการกีฬา</li></ul>
+                <div class="status-badge" id="status-ชมรมพละศึกษา">กำลังโหลด...</div>
+                <div class="admin-area" id="admin-ชมรมพละศึกษา" style="display:none;"></div>
+                <button class="btn-apply" onclick="confirmClub('ชมรมพละศึกษา')">สมัครชมรมนี้</button>
+            </div>
+        </div>
+
+        <div class="club-card" data-name="ชมรมดนตรี">
+            <div class="card-header"><i class="fa-solid fa-music"></i></div>
+            <div class="card-content">
+                <h3>ชมรมดนตรี</h3><p class="description">สร้างความสุนทรีย์ผ่านเสียงดนตรีและการแสดง</p>
+                <ul class="detail-list"><li><i class="fa-solid fa-check"></i> เครื่องดนตรีสากล</li><li><i class="fa-solid fa-check"></i> ขับร้องและแต่งเพลง</li></ul>
+                <div class="status-badge" id="status-ชมรมดนตรี">กำลังโหลด...</div>
+                <div class="admin-area" id="admin-ชมรมดนตรี" style="display:none;"></div>
+                <button class="btn-apply" onclick="confirmClub('ชมรมดนตรี')">สมัครชมรมนี้</button>
+            </div>
+        </div>
+
+        <div class="club-card" data-name="ชมรมวิทยาศาสตร์">
+            <div class="card-header"><i class="fa-solid fa-microscope"></i></div>
+            <div class="card-content">
+                <h3>ชมรมวิทยาศาสตร์</h3><p class="description">สนุกกับการทดลองและค้นคว้าในโลกวิทยาศาสตร์</p>
+                <ul class="detail-list"><li><i class="fa-solid fa-check"></i> ทดลองเคมีและฟิสิกส์</li><li><i class="fa-solid fa-check"></i> ทำโครงงานวิจัย</li></ul>
+                <div class="status-badge" id="status-ชมรมวิทยาศาสตร์">กำลังโหลด...</div>
+                <div class="admin-area" id="admin-ชมรมวิทยาศาสตร์" style="display:none;"></div>
+                <button class="btn-apply" onclick="confirmClub('ชมรมวิทยาศาสตร์')">สมัครชมรมนี้</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let currentStudent = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+    if (!currentStudent) currentStudent = "นักเรียนทดสอบ";
+    
+    let currentTeacher = sessionStorage.getItem('currentTeacher') || localStorage.getItem('currentTeacher'); 
+
+    const MAX_STUDENTS = 28; 
+    const clubNames = [
+        'ชมรมคณิตศาสตร์', 'ชมรมภาษาอังกฤษ', 'ชมรมภาษาไทย', 
+        'ชมรมสังคม', 'ชมรมประวัติศาสตร์', 'ชมรมการงานอาชีพ', 
+        'ชมรมพละศึกษา', 'ชมรมดนตรี', 'ชมรมวิทยาศาสตร์'
+    ];
+
+    let clubStatuses = {};
+
+    function filterClubs() {
+        const input = document.getElementById('searchClubInput').value.trim().toLowerCase();
+        const cards = document.querySelectorAll('.club-card');
+        let hasVisibleCard = false;
+        cards.forEach(card => {
+            const clubName = card.getAttribute('data-name').toLowerCase();
+            card.style.display = clubName.includes(input) ? 'flex' : 'none';
+            if (clubName.includes(input)) hasVisibleCard = true;
+        });
+        document.getElementById('noResults').style.display = hasVisibleCard ? 'none' : 'block';
+    }
+
+    function initializeClubData() {
+        let clubData = JSON.parse(localStorage.getItem('clubData')) || {};
+        let allStudents = JSON.parse(localStorage.getItem('allStudents')) || [];
+        clubNames.forEach(name => {
+            let currentCount = allStudents.filter(s => s.club === name).length;
+            if (!clubData[name]) clubData[name] = { max: MAX_STUDENTS, current: currentCount };
+            else clubData[name].current = currentCount;
+        });
+        localStorage.setItem('clubData', JSON.stringify(clubData));
+    }
+
+    function updateSeatDisplay() {
+        let clubData = JSON.parse(localStorage.getItem('clubData')) || {};
+        clubNames.forEach(name => {
+            const adminArea = document.getElementById('admin-' + name);
+            const cardContent = adminArea?.closest('.card-content');
+            const btnApply = cardContent?.querySelector('.btn-apply');
+            const badge = document.getElementById('status-' + name);
+            
+            if (!clubData[name] || !badge) return;
+
+            const maxSeats = clubData[name].max;
+            const currentCount = clubData[name].current;
+            const remaining = maxSeats - currentCount;
+            const isOpen = clubStatuses[name] === 'open';
+
+            badge.innerText = isOpen ? '● เปิดรับสมัคร' : '● ปิดรับสมัครชั่วคราว';
+            badge.style.color = isOpen ? 'var(--color-success)' : 'var(--color-danger)';
+            badge.style.borderColor = isOpen ? 'var(--color-success)' : 'var(--color-danger)';
+
+            if (currentTeacher) {
+                adminArea.style.display = 'block';
+                btnApply.style.display = 'none'; 
+
+                const toggleClass = isOpen ? 'open' : 'closed';
+                const toggleText = isOpen ? '🔴 กดเพื่อปิดรับสมัคร' : '🟢 กดเพื่อเปิดรับสมัคร';
+                const toggleNewStatus = isOpen ? 'closed' : 'open';
+
+                adminArea.innerHTML = `
+                    <div class="admin-panel">
+                        <div class="admin-row">
+                            <span>ที่นั่งที่เหลือ:</span>
+                            <div class="seat-control">
+                                <button class="btn-seat" onclick="adjustMaxSeats('${name}', -1)">-</button>
+                                <strong style="color: var(--accent-orange); font-size:1.1rem; min-width:20px; text-align:center;">${remaining}</strong>
+                                <button class="btn-seat" onclick="adjustMaxSeats('${name}', 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="admin-row" style="font-size: 0.8rem; color: #777; margin-bottom: 12px;">
+                            สมัครแล้ว ${currentCount} / รวมสูงสุด ${maxSeats}
+                        </div>
+                        <button class="btn-status-toggle ${toggleClass}" onclick="toggleClubStatus('${name}', '${toggleNewStatus}')">
+                            ${toggleText}
+                        </button>
+                    </div>
+                `;
+            } else {
+                adminArea.style.display = 'none';
+                btnApply.style.display = 'block';
+
+                if (!isOpen) {
+                    btnApply.disabled = true;
+                    btnApply.innerText = 'ปิดรับสมัครชั่วคราว';
+                    btnApply.style.background = '#444';
+                } else if (remaining <= 0) {
+                    btnApply.disabled = true;
+                    btnApply.innerText = 'เต็มแล้ว';
+                    btnApply.style.background = '#444';
+                } else {
+                    btnApply.disabled = false;
+                    btnApply.innerText = 'สมัครชมรมนี้';
+                    btnApply.style.background = '';
+                }
+            }
+        });
+    }
+
+    function adjustMaxSeats(clubName, amount) {
+        let clubData = JSON.parse(localStorage.getItem('clubData'));
+        if (clubData[clubName]) {
+            let newMax = clubData[clubName].max + amount;
+            if (newMax < clubData[clubName].current) { alert(`ไม่สามารถลดต่ำกว่าคนที่สมัครแล้ว (${clubData[clubName].current} คน)`); return; }
+            clubData[clubName].max = newMax;
+            localStorage.setItem('clubData', JSON.stringify(clubData));
+            updateSeatDisplay(); 
+        }
+    }
+
+    async function toggleClubStatus(clubName, newStatus) {
+        try {
+            const response = await fetch('update_status.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ club_name: clubName, status: newStatus })
+            });
+            const data = await response.json();
+            if (data.success) {
+                clubStatuses[clubName] = newStatus;
+                updateSeatDisplay(); 
+            } else { alert("เกิดข้อผิดพลาด: " + data.message); }
+        } catch (error) { alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้"); }
+    }
+
+    async function updateAllClubStatus() {
+    let hasError = false;
+    const fetchPromises = clubNames.map(async name => {
+        try {
+            const response = await fetch(`fetch_status.php?club_name=${encodeURIComponent(name)}`);
+            if (!response.ok) throw new Error("Server error");
+            const data = await response.json();
+            
+            // ✨ ปรับจุดนี้: ตรวจสอบข้อมูลให้ตรงตามที่ PHP ส่งกลับมา
+            // ถ้า PHP ส่ง status เป็น success ให้ดึงค่าจาก club_status (ซึ่งเราตั้งไว้เป็น 'open')
+            let currentStatus = 'closed';
+            if (data.status === 'success') {
+                currentStatus = data.club_status; // จะได้ค่า 'open' ที่เราฝังไว้ใน PHP
+            }
+            
+            return { name, status: currentStatus };
+        } catch (error) {
+            hasError = true; 
+            return { name, status: 'open' }; // ถ้าเออร์เรอร์ให้เปิดทิ้งไว้ก่อน
+        }
+    });
+    
+    const results = await Promise.all(fetchPromises);
+    results.forEach(result => { clubStatuses[result.name] = result.status; });
+    
+    // 🔒 ปรับจุดนี้: ครอบ try-catch เพื่อป้องกันไม่ให้ระบบพังเมื่อหาแผงแจ้งเตือนสีส้มไม่เจอ
+    try {
+        const warningElement = document.getElementById('server-warning');
+        if (warningElement) {
+            warningElement.style.display = hasError ? 'block' : 'none';
+        }
+    } catch (e) {
+        console.log("ไม่พบ Element แจ้งเตือนเซิร์ฟเวอร์");
+    }
+    
+    // เรียกฟังก์ชันอัปเดตหน้าจอหลักต่อไป
+    if (typeof updateSeatDisplay === 'function') {
+        updateSeatDisplay();
+    }
+}
+
+    function confirmClub(clubName) {
+        if (clubStatuses[clubName] !== 'open') { alert("ขออภัย ชมรมนี้ปิดรับสมัครชั่วคราว"); return; }
+        let clubData = JSON.parse(localStorage.getItem('clubData'));
+        if (clubData[clubName].current >= clubData[clubName].max) { alert("ขออภัย ชมรมนี้เต็มแล้ว"); return; }
+        if (!confirm(`ยืนยันสมัคร "${clubName}" ใช่หรือไม่?`)) return;
+
+        let allStudents = JSON.parse(localStorage.getItem('allStudents')) || [];
+        const studentProfile = { name: currentStudent, student: currentStudent, grade: "ม.3", id: "STD0001", club: clubName, status: "รออนุมัติ", applyDate: new Date().toISOString() };
+        allStudents.push(studentProfile);
+        localStorage.setItem('allStudents', JSON.stringify(allStudents));
+
+        clubData[clubName].current += 1;
+        localStorage.setItem('clubData', JSON.stringify(clubData));
+        updateSeatDisplay();
+        alert(`✅ สมัคร "${clubName}" สำเร็จแล้ว!`);
+    }
+
+    window.onload = function() {
+        document.querySelectorAll('.status-badge, .admin-area').forEach(el => el.classList.add('skeleton'));
+        setTimeout(async () => {
+            initializeClubData(); 
+            await updateAllClubStatus(); 
+            document.querySelectorAll('.status-badge, .admin-area').forEach(el => el.classList.remove('skeleton'));
+        }, 800);
+        setInterval(async () => { initializeClubData(); await updateAllClubStatus(); }, 5000); 
+    };
+</script>
+</body>
+</html>

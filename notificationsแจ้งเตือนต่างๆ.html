@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การแจ้งเตือนทั้งหมด</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap');
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #1a1c2c 0%, #3b1f5e 100%); 
+            min-height: 100vh; color: #fff;
+        }
+        
+        .container { max-width: 480px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; min-height: 100vh; box-sizing: border-box; }
+        
+        /* แถบบนสุด */
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding: 10px 0; }
+        .header a {
+            color: #fff; text-decoration: none; font-size: 1.2rem;
+            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.1); border-radius: 12px; transition: 0.3s;
+        }
+        .header a:hover { background: rgba(255,255,255,0.2); }
+        .header h2 { margin: 0; font-size: 1.5rem; font-family: 'Prompt'; font-weight: 600; }
+        
+        /* รายการแจ้งเตือน */
+        .noti-list { flex: 1; display: flex; flex-direction: column; gap: 15px; }
+        
+        /* การ์ดรายการ */
+        .noti-card {
+            background: rgba(255,255,255,0.07); backdrop-filter: blur(10px);
+            border-radius: 16px; padding: 18px; display: flex; gap: 16px; align-items: flex-start;
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.3s;
+        }
+        .noti-card.unread { 
+            border-left: 4px solid #c5a065; /* เส้นไฮไลท์แจ้งเตือนที่ยังไม่ได้อ่าน */
+            background: rgba(255,255,255,0.1); 
+        }
+        .noti-card:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+        
+        /* ไอคอน */
+        .noti-icon {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #c5a065 0%, #dbb978 100%);
+            border-radius: 14px; display: flex; align-items: center; justify-content: center;
+            color: #1a1c2c; font-size: 1.3rem; flex-shrink: 0;
+        }
+        
+        .noti-content { flex: 1; }
+        .noti-text { margin: 0; font-size: 1rem; color: #fff; line-height: 1.5; font-weight: 500; }
+        .noti-time { margin: 8px 0 0; color: #aaa; font-size: 0.85rem; display: flex; align-items: center; gap: 5px; }
+        
+        /* ปุ่มสีแดงด้านล่าง */
+        .btn-clear { width: 100%; margin-top: auto; padding-top: 30px; }
+        .btn-clear button {
+            width: 100%; background: #e53e3e; color: white; border: none; padding: 16px; border-radius: 14px;
+            font-size: 1.05rem; font-weight: 600; cursor: pointer; font-family: 'Sarabun'; transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(229, 62, 62, 0.4); display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-clear button:hover { background: #c53030; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(229, 62, 62, 0.5); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <a href="index.html"><i class="fa-solid fa-arrow-left"></i></a>
+        <h2>การแจ้งเตือน</h2>
+    </div>
+    
+    <div id="notification-area"></div>
+</div>
+
+<script>
+    function timeAgo(timestamp) {
+        if(!timestamp) return "";
+        const now = new Date();
+        const past = new Date(timestamp);
+        const diff = Math.floor((now - past) / 1000);
+        if(diff < 60) return "เมื่อสักครู่";
+        if(diff < 3600) return Math.floor(diff/60) + " นาทีที่แล้ว";
+        if(diff < 86400) return Math.floor(diff/3600) + " ชั่วโมงที่แล้ว";
+        
+        // แสดงผลวันที่แบบภาษาไทย
+        const options = { day: 'numeric', month: 'long' };
+        return past.toLocaleDateString('th-TH', options);
+    }
+
+    // ฟังก์ชันสำคัญ: เมื่อเข้ามาหน้านี้ ให้ทำเครื่องหมายอ่านแล้วทั้งหมด เพื่อให้จุดแดงที่ index.html หายไป
+    function markAllAsReadOnOpen() {
+        let notifs = JSON.parse(localStorage.getItem('user_notifications')) || [];
+        notifs.forEach(n => n.read = true);
+        localStorage.setItem('user_notifications', JSON.stringify(notifs));
+    }
+
+    function loadNotifications() {
+        const area = document.getElementById('notification-area');
+        let notifications = [];
+
+        // ดึงข้อมูลจากระบบประกาศเก่า (ถ้ามี)
+        for (let i = 0; i < localStorage.length; i++) {
+            let key = localStorage.key(i);
+            if (key.startsWith('announcement_') && !key.startsWith('announcementTime_')) {
+                let clubName = key.replace('announcement_', '');
+                let message = localStorage.getItem(key);
+                let time = localStorage.getItem('announcementTime_' + clubName) || new Date().toISOString();
+                notifications.push({ type: 'announcement', text: `[ประกาศชมรม] ${message}`, timestamp: time, read: true });
+            }
+        }
+
+        // ดึงข้อมูลจากระบบใหม่ (user_notifications)
+        let userNotifs = JSON.parse(localStorage.getItem('user_notifications')) || [];
+        notifications = notifications.concat(userNotifs);
+
+        // เรียงจากใหม่สุดไปเก่าสุด
+        notifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+        // แสดงผล
+        if (notifications.length === 0) {
+            area.innerHTML = `
+                <div style="text-align:center; padding:60px 20px; color:#888;">
+                    <i class="fa-solid fa-bell-slash" style="font-size:3rem; opacity:0.3; margin-bottom:15px;"></i>
+                    <p>ยังไม่มีการแจ้งเตือนในขณะนี้</p>
+                </div>
+            `;
+        } else {
+            let html = '<div class="noti-list">';
+            notifications.forEach(n => {
+                let icon = "fa-bullhorn"; 
+                let desc = n.text || n.message;
+                let readClass = n.read ? '' : 'unread'; // เช็คว่าอ่านหรือยัง
+                
+                if(n.type === 'join') { icon = "fa-user-check"; }
+                else if(n.type === 'msg') { icon = "fa-comment-dots"; }
+                else if(n.type === 'announcement') { icon = "fa-bullhorn"; }
+                
+                html += `
+                    <div class="noti-card ${readClass}">
+                        <div class="noti-icon"><i class="fa-solid ${icon}"></i></div>
+                        <div class="noti-content">
+                            <p class="noti-text">${desc}</p>
+                            <div class="noti-time"><i class="fa-regular fa-clock"></i> ${timeAgo(n.timestamp)}</div>
+                        </div>
+                    </div>`;
+            });
+            html += '</div>';
+            
+            // ปุ่มสีแดงด้านล่าง
+            html += `
+                <div class="btn-clear">
+                    <button onclick="clearAll()"><i class="fa-solid fa-check-circle"></i> ยืนยันการรับทราบทั้งหมด</button>
+                </div>`;
+                
+            area.innerHTML = html;
+        }
+    }
+
+    function clearAll() {
+        if(confirm("คุณต้องการล้างประวัติการแจ้งเตือนทั้งหมดใช่หรือไม่?")) {
+            // ลบประกาศเก่า
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                let key = localStorage.key(i);
+                if (key.startsWith('announcement_')) { localStorage.removeItem(key); }
+            }
+            // ลบแจ้งเตือนใหม่
+            localStorage.setItem('user_notifications', JSON.stringify([]));
+            loadNotifications();
+        }
+    }
+
+    // เมื่อโหลดหน้าเว็บ
+    document.addEventListener('DOMContentLoaded', () => {
+        markAllAsReadOnOpen(); // ทำเครื่องหมายว่าอ่านแล้ว
+        loadNotifications();   // โหลดรายการแจ้งเตือน
+    });
+</script>
+</body>
+</html>

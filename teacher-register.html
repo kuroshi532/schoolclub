@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลงทะเบียนครูผู้ดูแล | Teacher Registration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Prompt:wght@700&display=swap');
+        :root {
+            --neon-purple: #bb50e6;
+            --neon-blue: #50bbff;
+            --dark-bg: #0f0c29;
+            --glass-light: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.25);
+        }
+        body {
+            font-family: 'Kanit', sans-serif;
+            margin: 0; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(-45deg, var(--dark-bg), #302b63, #24243e, #00d2ff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white; overflow: hidden;
+        }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        
+        .reg-card {
+            background: var(--glass-light);
+            backdrop-filter: blur(25px);
+            padding: 40px; border-radius: 40px;
+            width: 90%; max-width: 450px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4), 0 0 30px var(--neon-purple);
+            text-align: center;
+        }
+        h2 { font-family: 'Prompt', sans-serif; font-size: 2em; background: linear-gradient(to right, #fff, var(--neon-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 25px; }
+        
+        .form-group { text-align: left; margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #d1d1e6; font-size: 0.9em; }
+        
+        input, select { 
+            width: 100%; padding: 12px 15px; border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); 
+            color: rgb(0, 0, 0); font-size: 1em; box-sizing: border-box; transition: 0.3s; 
+        }
+        input:focus, select:focus { outline: none; border-color: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+        
+        .password-wrapper {
+            position: relative;
+        }
+        .password-wrapper input {
+            padding-right: 45px;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1em;
+        }
+        .btn-reg { width: 100%; padding: 15px; margin-top: 20px; border-radius: 15px; border: none; background: linear-gradient(45deg, #ff0088, var(--neon-purple)); color: white; font-weight: 700; font-size: 1.1em; cursor: pointer; transition: 0.4s; }
+        .btn-reg:hover { transform: translateY(-3px); box-shadow: 0 0 20px #ff0088; }
+    </style>
+</head>
+<body>
+
+<div class="reg-card">
+    <h2><i class="fa-solid fa-chalkboard-user"></i> ลงทะเบียนครูผู้ดูแล</h2>
+    
+    <div class="form-group">
+        <label>ชื่อ-นามสกุล ครู</label>
+        <input type="text" id="tName" placeholder="เช่น คุณครูสมหมาย สุขใจ">
+    </div>
+
+    <div class="form-group">
+        <label>ชมรมที่ดูแล</label>
+        <select id="tClub">
+            <option value="">-- เลือกชมรมที่ดูแล --</option>
+            <option value="การงานอาชีพ">การงานอาชีพ</option>
+            <option value="ภาษาไทย">ภาษาไทย</option>
+            <option value="ภาษาอังกฤษ">ภาษาอังกฤษ</option>
+            <option value="คณิตศาสตร์">คณิตศาสตร์</option>
+            <option value="วิทยาศาสตร์">วิทยาศาสตร์</option>
+            <option value="พลศึกษา">พลศึกษา</option>
+           <option value="คอมพิวเตอร์">คอมพิวเตอร์</option>
+            <option value="ดนตรี">ดนตรี</option>
+            <option value="สังคม">สังคม</option>
+            <option value="ประวัติศาสตร์">ประวัติศาสตร์</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>รหัสผ่าน</label>
+        <div class="password-wrapper">
+            <input type="password" id="tPass" placeholder="อย่างน้อย 6 ตัวอักษร">
+            <i class="fa-solid fa-eye-slash toggle-password" id="eyeIcon"></i>
+        </div>
+    </div>
+
+    <button class="btn-reg" onclick="registerTeacher()">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> บันทึกข้อมูลและเข้าสู่ระบบ
+    </button>
+</div>
+
+<script>
+
+// ====================== ข้อมูลครูทั้ง 9 ชมรม ======================
+const teachers = [
+    {
+        id: T001,
+        name: "คุณครูสมชาย ใจดี",
+        club: "การงานอาชีพ",
+        password: "123456"
+    },
+    {
+        id: T002,
+        name: "คุณครูวิภาวดี สุขใจ",
+        club: "คณิตศาสตร์",
+        password: "123456"
+    },
+    {
+        id: T003,
+        name: "คุณครูธนพล เก่งกล้า",
+        club: "คอมพิวเตอร์",
+        password: "123456"
+    },
+    {
+        id: T004,
+        name: "คุณครูอรุณี ดวงใจ",
+        club: "ดนตรี",
+        password: "123456"
+    },
+    {
+        id: T005,
+        name: "คุณครูสมรักษ์ แข็งแรง",
+        club: "พลศึกษา",
+        password: "123456"
+    },
+    {
+        id: T006,
+        name: "คุณครูปราณี ภาษา",
+        club: "ภาษาไทย",
+        password: "123456"
+    },
+    {
+        id: T007,
+        name: "คุณครูจิราพร อังกฤษ",
+        club: "ภาษาอังกฤษ",
+        password: "123456"
+    },
+    {
+        id: T008,
+        name: "คุณครูธีระ วิทย์",
+        club: "วิทยาศาสตร์",
+        password: "123456"
+    },
+    {
+        id: T009,
+        name: "คุณครูมานะ ประวัติ",
+        club: "สังคม-ประวัติศาสตร์",
+        password: "123456"
+    }
+];
+
+// ตรงช่องกรอกชื่อ ถ้าคุณครูเผลอพิมพ์ "คุณครู" นำหน้ามาด้วย ให้โค้ดช่วยตัดออกอัตโนมัติก่อนเซฟลงเครื่อง
+let name = document.getElementById('tName').value.trim();
+
+if (name.startsWith("คุณครู")) {
+    name = name.replace("คุณครู", "").trim(); 
+}
+
+const teacherProfile = { 
+    name: name, // คราวนี้ในเครื่องจะเซฟแค่ชื่อ "ธีระ วิทย์" หรือ "สมชาย ใจดี" ไม่มีคำว่าคุณครูติดไปเบิ้ลครับ
+    club: club 
+};
+
+ // ====================== เพิ่มระบบเปิด-ปิดตาดูรหัสผ่าน ======================
+function togglePasswordVisibility() {
+    const passInput = document.getElementById('tPass');
+    const eyeIcon = document.getElementById('eyeIcon');
+    if (passInput.type === "password") {
+        passInput.type = "text";
+        eyeIcon.className = "fa-solid fa-eye toggle-password";
+    } else {
+        passInput.type = "password";
+        eyeIcon.className = "fa-solid fa-eye-slash toggle-password";
+    }
+}
+
+// ====================== ฟังก์ชันบันทึกข้อมูลและแยกย้ายหน้าชมรม ======================
+function registerTeacher() {
+    // 1. ดึงค่าชื่อ ชมรม และรหัสผ่าน ตามปกติของคุณ
+    let name = document.getElementById('tName').value.trim();
+    const club = document.getElementById('tClub').value;
+    const pass = document.getElementById('tPass').value;
+
+    if (!name || !club || !pass) {
+        alert('กรุณากรอกข้อมูลให้ครบถ้วนครับ');
+        return;
+    }
+
+    // 🔥 [เพิ่มโค้ดส่วนนี้] ดักจับคำซ้ำ: ถ้าคุณครูพิมพ์คำว่า "คุณครู" นำหน้ามา ให้ตัดออกให้เหลือแค่ชื่อตรงๆ
+    if (name.startsWith("คุณครู")) {
+        name = name.replace("คุณครู", "").trim();
+    }
+
+    // 2. รวมร่างข้อมูลเป็น Object (ตอนนี้ค่าใน name จะเหลือแค่ "ธีระ วิทย์" หรือ "สมชาย ใจดี" แล้วครับ)
+    const teacherProfile = { 
+        name: name, 
+        club: club 
+    };
+
+    // 3. บันทึกข้อมูลลง LocalStorage
+    localStorage.setItem('currentTeacher', JSON.stringify(teacherProfile));
+    localStorage.setItem('teacherName', name);
+    localStorage.setItem('teacherClub', club);
+
+    alert(`🎉 ลงทะเบียนสำเร็จ!\nคุณครู ${name}\nกำลังนำท่านเข้าสู่หน้า ชมรม${club}`);
+    window.location.href = 'ชมรม' + club + '.html';   
+}
+
+    // 4. 💾 บันทึกข้อมูลลง LocalStorage
+    localStorage.setItem('currentTeacher', JSON.stringify(teacherProfile));
+    localStorage.setItem('teacherName', name);
+    localStorage.setItem('teacherClub', club);
+
+    alert(`🎉 ลงทะเบียนสำเร็จ!\nคุณครู ${name}\nกำลังนำท่านเข้าสู่หน้า ชมรม${club}`);
+
+    // 5. 🚀 เปลี่ยนหน้าไปยังชมรมที่เลือก
+    window.location.href = 'ชมรม' + club + '.html';   
+ 
+
+</script>
+</body>
+</html>

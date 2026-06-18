@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ติดต่อเรา | ระบบเว็บไซต์ชมรมออนไลน์</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --bg-main: #121212;
+            --bg-card: #1e1e1e;
+            --bg-input: #2a2a2a;
+            --border-color: #333333;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --accent-orange: #ff9500;
+            --accent-orange-dark: #ff6b00;
+            --accent-gradient: linear-gradient(135deg, #ff6b00, #ff9500);
+            --color-success: #00e676;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Header / Banner --- */
+        .page-header {
+            width: 100%;
+            background: var(--accent-gradient);
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 60%);
+            z-index: 1;
+        }
+        .header-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .header-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .header-content p {
+            font-size: 1.1rem;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        /* --- Main Container --- */
+        .contact-container {
+            max-width: 700px;
+            width: 90%;
+            margin: -40px auto 40px;
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* --- Contact Card --- */
+        .contact-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .contact-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 4px;
+            background: var(--border-color);
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 107, 0, 0.15);
+            border-color: var(--accent-orange);
+        }
+        .contact-card:hover::before {
+            width: 6px;
+            background: var(--accent-gradient);
+        }
+
+        .icon-box {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        /* Icon Colors */
+        .bg-phone { background: linear-gradient(135deg, #00b09b, #96c93d); }
+        .bg-web { background: linear-gradient(135deg, #4facfe, #00f2fe); color: #121212; }
+        .bg-facebook { background: linear-gradient(135deg, #3a7bd5, #3a6073); }
+        .bg-ig { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .bg-map { background: var(--accent-gradient); }
+
+        .info-text {
+            flex: 1;
+        }
+        .info-text h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        .info-text p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            word-break: break-all;
+            font-weight: 300;
+        }
+        .contact-card:hover .info-text h3 {
+            color: var(--accent-orange);
+        }
+
+        .external-icon {
+            color: var(--text-muted);
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-left: auto;
+        }
+        .contact-card:hover .external-icon {
+            color: var(--accent-orange);
+            transform: translate(3px, -3px);
+        }
+
+        /* --- Back Button --- */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 40px;
+        }
+        .back-btn {
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .back-btn:hover {
+            background: var(--accent-gradient);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header-content h1 { font-size: 2rem; }
+            .contact-card { padding: 15px 20px; gap: 15px; }
+            .icon-box { width: 45px; height: 45px; font-size: 1.2rem; border-radius: 10px; }
+            .info-text h3 { font-size: 1rem; }
+            .info-text p { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <div class="header-content">
+            <h1>📞 ติดต่อเรา</h1>
+            <p>ช่องทางการสื่อสารของวิทยาลัยเทคโนโลยีวานิชบริหารธุรกิจ</p>
+        </div>
+    </div>
+
+    <div class="contact-container">
+        
+        <!-- เบอร์โทร -->
+        <a href="tel:020003101" class="contact-card">
+            <div class="icon-box bg-phone"><i class="fa-solid fa-phone"></i></div>
+            <div class="info-text">
+                <h3>เบอร์โทรศัพท์</h3>
+                <p>02-000-3101</p>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+        </a>
+
+        <!-- เว็บไซต์ -->
+        <a href="http://radinghinprachasan.ac.th/th" target="_blank" class="contact-card">
+            <div class="icon-box bg-web"><i class="fa-solid fa-globe"></i></div>
+            <div class="info-text">
+                <h3>เว็บไซต์สถานศึกษา</h3>
+                <p>radinghinprachasan.ac.th</p>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+        </a>
+
+        <!-- Facebook -->
+        <a href="https://www.facebook.com/share/1J61frpVWW/?mibextid=wwXIfr" target="_blank" class="contact-card">
+            <div class="icon-box bg-facebook"><i class="fa-brands fa-facebook-f"></i></div>
+            <div class="info-text">
+                <h3>Facebook</h3>
+                <p>รร.ระดิ่งหินประชาสรรค์ สังกัด อบจ.นนทบุรี</p>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+        </a>
+
+        <!-- Instagram -->
+        <a href="https://instagram.com/your-school" target="_blank" class="contact-card">
+            <div class="icon-box bg-ig"><i class="fa-brands fa-instagram"></i></div>
+            <div class="info-text">
+                <h3>Instagram</h3>
+                <p>@school_official</p>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+        </a>
+
+        <!-- แผนที่ -->
+        <a href="https://maps.app.goo.gl/XPVeg421WNCgG2kW7" target="_blank" class="contact-card">
+            <div class="icon-box bg-map"><i class="fa-solid fa-map-location-dot"></i></div>
+            <div class="info-text">
+                <h3>ที่อยู่ (คลิกเพื่อดูแผนที่ Google Maps)</h3>
+                <p>ซอย สุเหร่าโรงกระโจม ตำบลพิมลราช อำเภอบางบัวทอง จังหวัดนนทบุรี 11110</p>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+        </a>
+
+    </div>
+
+    <div class="back-btn-wrapper">
+        <a href="index.html" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i> กลับไปหน้าหลัก
+        </a>
+    </div>
+
+</body>
+</html>
